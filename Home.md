@@ -122,9 +122,11 @@ At the heart of Bayesian optimization, we're trying to construct a probibilistic
 
 We assume that the covariance function of our Gaussian Process is a Gaussian (called the squared exponential or exponentiated exponential in Machine Learning circles) with a white noise term. That is, it has the form
 
-<a href="https://www.codecogs.com/eqnedit.php?latex=K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta" target="_blank"><img src="https://latex.codecogs.com/gif.download?K%28x%2Cx%27%29%20%3D%20A%20e%5E%7B%5Csum_i%20%28x%27_i%20-%20x_i%29%5E2%20/%20%5Cell_i%5E2%7D%20+%20%5Cdelta
-" title="K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta" /></a>
+K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta
 
-<img src="https://latex.codecogs.com/gif.download?K%28x%2Cx%27%29%20%3D%20A%20e%5E%7B%5Csum_i%20%28x%27_i%20-%20x_i%29%5E2%20/%20%5Cell_i%5E2%7D%20+%20%5Cdelta
-" />
-https://latex.codecogs.com/gif.download?K%28x%2Cx%27%29%20%3D%20A%20e%5E%7B%5Csum_i%20%28x%27_i%20-%20x_i%29%5E2%20/%20%5Cell_i%5E2%7D%20+%20%5Cdelta
+This has 2 + N parameters when we have an N-dimensional space. This kernel, along with a mean function (Assumed constant) define the GP prior. From this information, we can use data to construct a posterior. After a short bit of math which is not described here, we find ourselves with posteriors for the mean and standard deviation throughout the space.
+
+There is a likelihood associated with this posterior, which can be used to judge the goodness of the prior we've used. We then vary the hyperparameters of the prior to maximize the log-marginal-likelihood, resulting in the best-fit Gaussian Process.
+
+Our sampling strategy will be to place points both near the minimum of some function associated with the Gaussian Process and somewhat far away from previously sampled points. The function which we minimize is the Lower-Confidence-Bound (LCB), which lies at the 99% lower confidence bound of the GP. The distance constraint is set as a fraction of the typical inter-point spacing in the box and follows a power-law search pattern as in Regis and Shoemaker 2005.
+
