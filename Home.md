@@ -122,5 +122,4 @@ At the heart of Bayesian optimization, we're trying to construct a probibilistic
 
 We assume that the covariance function of our Gaussian Process is a Gaussian (called the squared exponential or exponentiated exponential in Machine Learning circles) with a white noise term. That is, it has the form
 
-<img src="https://latex.codecogs.com/gif.latex?"K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta" title="K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta" />
-
+<a href="https://www.codecogs.com/eqnedit.php?latex=K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta" target="_blank"><img src="https://latex.codecogs.com/gif.latex?K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta" title="K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta" /></a>
