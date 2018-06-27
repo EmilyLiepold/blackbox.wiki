@@ -134,10 +134,17 @@ Our sampling strategy will be to place points both near the minimum of some func
 
 ![f2]
 
-We define a length scale for the search in the manner of Knysh and Korkolis 2016, which imagines that the parameter-space volume is filled to a particular density by balls with a unknown radius. We can then solve for that radius:
+We define a length scale for the search in the manner of Knysh and Korkolis 2016, which imagines that the parameter-space volume is filled to a particular density by balls with a unknown radius. We can then solve for that radius, given our choice of density, the number of points we've sampled, and the volume of a unit d-sphere.
 
+![f3]
 
-The distance constraint is set as a fraction of the typical inter-point spacing in the box and follows a power-law search pattern as in Regis and Shoemaker 2005.
+When we're looking for new points, we will apply a constraint that each new point is further than this distance from any previously sampled point. If the sample distance is large, this naturally leads to a global-first search, while small distances lead to local-first searches. It is important to include a mixture of lengths to avoid falling into local minima too quickly. 
+
+To vary the search distance, we follow the scheme from Regis and Shoemaker 2005 and vary the distance for different point in a single batch of new points. If we want to choose **M** new points and we are currently choosing the distance for the **m**-th point (starting at **m = 0**), then we set the density which is used above accordingly:
+
+![f4]
+
+This allows the very first point in the search to lie quite near to any other point, so it can sit at the minimum of the function. The next point must lie a short distance further and so on. There are two constants involved which can be set as parameters for the search. 'rho0' sets the assumed density of balls, and sets an overall scale for the search. A good value here is something of order unity. 'p' sets the shape of the power-law search pattern. If **p < 1**, the search become more global, while if **p > 1** the search becomes more local. A good value here is near **1**, and the default is **0.8**.
 
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=K(x%2Cx')%20%3D%20A%20e%5E%7B-%5Csum_i%20(x'_i%20-%20x_i)%5E2%20%2F%20%5Cell_i%5E2%7D%20%2B%20%5Cdelta
 <!--- K(x,x') = A e^{-\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta --->
@@ -147,3 +154,8 @@ The distance constraint is set as a fraction of the typical inter-point spacing 
 
 [f3]: http://chart.apis.google.com/chart?cht=tx&chl=r%20%3D%20%5CBig%5B%20%5Cfrac%7B%5Crho%7D%7BN%20v_d%7D%20%5CBig%5D%5E%7B1%2Fd%7D
 <!--- r = \Big[ \frac{\rho}{N v_d} \Big]^{1/d} --->
+
+[f4]: http://chart.apis.google.com/chart?cht=tx&chl=%5Crho%20%3D%20%5Crho_0%20%5CBig%5B%20%5Cfrac%7Bm%20%2B%201%7D%7BM%7D%20%5CBig%5D%5Ep
+<!--- \rho = \rho_0 \Big[ \frac{m + 1}{M} \Big]^p --->
+
+
