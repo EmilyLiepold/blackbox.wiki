@@ -130,12 +130,20 @@ Through a bit more math, we can associate a likelihood with this posterior which
 
 It is important to remember that the choice of the kernel will affect the goodness and types of fits that we can achieve. In this case our data tends to work well with the Gaussian kernel. There is a [menagerie](https://www.cs.toronto.edu/~duvenaud/cookbook/) of different kernels which are useful for fitting other functions. It is also important for us to understand the limits of the assumption of a constant mean in the prior. This assumption falls apart if the objective function diverges and therefore cannot be approximated by a constant even after substantial rescaling. Our chi-squared function grows greatly as we move away from the minimum. To use a constant mean in our case, we invert the data, fit to the inverse, then invert again. With proper rescaling, this fixes the data to fit to be of order unity.
 
-Our sampling strategy will be to place points both near the minimum of some function associated with the Gaussian Process and somewhat far away from previously sampled points. The function which we minimize is the Lower-Confidence-Bound (LCB), which lies at the 99% lower confidence bound of the GP. The distance constraint is set as a fraction of the typical inter-point spacing in the box and follows a power-law search pattern as in Regis and Shoemaker 2005.
+Our sampling strategy will be to place points both near the minimum of some function associated with the Gaussian Process and somewhat far away from previously sampled points. The function which we minimize is the Lower-Confidence-Bound (LCB), which lies at the 99% lower confidence bound of the GP. 
 
 ![f2]
+
+We define a length scale for the search in the manner of Knysh and Korkolis 2016, which imagines that the parameter-space volume is filled to a particular density by balls with a unknown radius. We can then solve for that radius:
+
+
+The distance constraint is set as a fraction of the typical inter-point spacing in the box and follows a power-law search pattern as in Regis and Shoemaker 2005.
 
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=K(x%2Cx')%20%3D%20A%20e%5E%7B-%5Csum_i%20(x'_i%20-%20x_i)%5E2%20%2F%20%5Cell_i%5E2%7D%20%2B%20%5Cdelta
 <!--- K(x,x') = A e^{-\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta --->
 
 [f2]: http://chart.apis.google.com/chart?cht=tx&chl=LCB(%5Cvec%7Bx%7D)%20%3D%20%5Cmu(%5Cvec%7Bx%7D)%20-%201.96%20%5Csigma(%5Cvec%7Bx%7D)
 <!--- LCB(\vec{x}) = \mu(\vec{x}) - 1.96 \sigma(\vec{x}) --->
+
+[f3]: http://chart.apis.google.com/chart?cht=tx&chl=r%20%3D%20%5CBig%5B%20%5Cfrac%7B%5Crho%7D%7BN%20v_d%7D%20%5CBig%5D%5E%7B1%2Fd%7D
+<!--- r = \Big[ \frac{\rho}{N v_d} \Big]^{1/d} --->
