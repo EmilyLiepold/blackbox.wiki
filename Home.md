@@ -120,13 +120,22 @@ There are two major algorithms which are used by Blackbox: Bayesian Optimization
 
 At the heart of Bayesian optimization, we're trying to construct a probibilistic model of some function given that function's value at some points. To perform Bayesian optimization, we assume that the underlying function which we're minimizing can be described as a Gaussian Process with some covariance function. This assumption can fail if the function is not very well behaved and includes discontinuities or other nontrivial features. For our purposes, that assumption is likely good.
 
-We assume that the covariance function of our Gaussian Process is a Gaussian (called the squared exponential or exponentiated exponential in Machine Learning circles) with a white noise term. That is, it has the form
+We assume that the covariance function of our Gaussian Process is a Gaussian (called the squared exponential or exponentiated quadratic in Machine Learning circles) with a white noise term. That is, it has the form
 
-K(x,x') = A e^{\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta
+![f1]
 
-This has 2 + N parameters when we have an N-dimensional space. This kernel, along with a mean function (Assumed constant) define the GP prior. From this information, we can use data to construct a posterior. After a short bit of math which is not described here, we find ourselves with posteriors for the mean and standard deviation throughout the space.
+This has 2 + N parameters when we have an N-dimensional space. This kernel, along with a mean function (Assumed constant) define the GP prior. From this information, we can use data to construct a posterior. After a short bit of math which is not described here, we find ourselves with neat expressions for the mean and standard deviation of the posterior throughout the space.
 
-There is a likelihood associated with this posterior, which can be used to judge the goodness of the prior we've used. We then vary the hyperparameters of the prior to maximize the log-marginal-likelihood, resulting in the best-fit Gaussian Process.
+Through a bit more math, we can associate a likelihood with this posterior which can be used to judge the goodness of the prior we've used. We then vary the hyperparameters of the prior to maximize that likelihood, resulting in the best-fit Gaussian Process.
+
+It is important to remember that the choice of the kernel will affect the goodness and types of fits that we can achieve. In this case our data tends to work well with the Gaussian kernel. There is a [menagerie](https://www.cs.toronto.edu/~duvenaud/cookbook/) of different kernels which are useful for fitting other functions. It is also important for us to understand the limits of the assumption of a constant mean in the prior. This assumption falls apart if the objective function diverges and therefore cannot be approximated by a constant even after substantial rescaling. Our chi-squared function grows greatly as we move away from the minimum. To use a constant mean in our case, we invert the data, fit to the inverse, then invert again. With proper rescaling, this fixes the data to fit to be of order unity.
 
 Our sampling strategy will be to place points both near the minimum of some function associated with the Gaussian Process and somewhat far away from previously sampled points. The function which we minimize is the Lower-Confidence-Bound (LCB), which lies at the 99% lower confidence bound of the GP. The distance constraint is set as a fraction of the typical inter-point spacing in the box and follows a power-law search pattern as in Regis and Shoemaker 2005.
 
+![f2]
+
+[f1]: http://chart.apis.google.com/chart?cht=tx&chl=K(x%2Cx')%20%3D%20A%20e%5E%7B-%5Csum_i%20(x'_i%20-%20x_i)%5E2%20%2F%20%5Cell_i%5E2%7D%20%2B%20%5Cdelta
+<!--- K(x,x') = A e^{-\sum_i (x'_i - x_i)^2 / \ell_i^2} + \delta --->
+
+[f2]: http://chart.apis.google.com/chart?cht=tx&chl=LCB(%5Cvec%7Bx%7D)%20%3D%20%5Cmu(%5Cvec%7Bx%7D)%20-%201.96%20%5Csigma(%5Cvec%7Bx%7D)
+<!--- LCB(\vec{x}) = \mu(\vec{x}) - 1.96 \sigma(\vec{x}) --->
